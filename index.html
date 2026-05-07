@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SR Library Management</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --white: #ffffff;
+            --paid-color: #27ae60;    /* Green */
+            --unpaid-color: #e74c3c;  /* Red */
+            --half-time-color: #f1c40f; /* Yellow */
+            --empty-color: #dfe6e9;  /* Gray */
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            margin: 0; padding: 0;
+            color: var(--primary);
+        }
+
+        /* Navigation */
+        nav {
+            background: var(--primary);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-links button {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+            padding: 8px 15px;
+            margin-left: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .nav-links button:hover { background: white; color: var(--primary); }
+
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+
+        /* Page 1: Home Section */
+        #home-page {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+        #home-page h1 { font-size: 3.5rem; color: var(--primary); margin-bottom: 10px; }
+        #home-page p { font-size: 1.2rem; color: #7f8c8d; }
+        .start-btn {
+            background: var(--accent);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            margin-top: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Page 2: Dashboard Section */
+        #dashboard-page { display: none; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap; gap: 15px;
+        }
+
+        #searchInput {
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid #ccc;
+            width: 300px;
+            outline: none;
+        }
+
+        .legend { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .item { display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 13px; }
+        .box { width: 18px; height: 18px; border-radius: 4px; }
+        .green { background-color: var(--paid-color); }
+        .yellow { background-color: var(--half-time-color); }
+        .red { background-color: var(--unpaid-color); }
+        .gray { background-color: var(--empty-color); }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 12px;
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .seat {
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: var(--empty-color);
+            border: 1px solid #dcdde1;
+        }
+
+        .seat.is-paid-full { background-color: var(--paid-color) !important; color: white !important; border: none; }
+        .seat.is-paid-half { background-color: var(--half-time-color) !important; color: #2c3e50 !important; border: none; }
+        .seat.is-unpaid { background-color: var(--unpaid-color) !important; color: white !important; border: none; }
+
+        .table-section { background: white; border-radius: 15px; padding: 20px; box-shadow: var(--shadow); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+
+        /* Modal */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000; backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white; width: 90%; max-width: 500px; margin: 40px auto; padding: 25px; border-radius: 20px;
+        }
+        .input-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .input-group { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+        input, select { padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        button { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; }
+        .save-btn { background: var(--paid-color); color: white; }
+        .delete-btn { background: var(--unpaid-color); color: white; }
+        .cancel-btn { background: #bdc3c7; color: white; }
+
+        @media (max-width: 768px) {
+            .seat-grid { grid-template-columns: repeat(5, 1fr); }
+            .input-row { flex-direction: column; }
+            #home-page h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><strong>GHAYANSHREE LIBRARY</strong></div>
+        <div class="nav-links">
+            <button onclick="showPage('home')">Home</button>
+            <button onclick="showPage('dashboard')">Dashboard</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <section id="home-page">
+            <h1>Ghayanshree Library</h1>
+            <p>Welcome! Manage your seats and student records efficiently.</p>
+            <p><strong>Location:</strong> Nirman Nagar, Jaipur (Rajasthan)</p>
+            <button class="start-btn" onclick="showPage('dashboard')">Open Management Dashboard</button>
+        </section>
+
+        <section id="dashboard-page">
+            <header>
+                <h2>Seats Management</h2>
+                <input type="text" id="searchInput" placeholder="Search: Name or Seat #...">
+            </header>
+
+            <div class="legend">
+                <div class="item"><span class="box gray"></span> Available</div>
+                <div class="item"><span class="box green"></span> Paid (Full)</div>
+                <div class="item"><span class="box yellow"></span> Paid (Half)</div>
+                <div class="item"><span class="box red"></span> Unpaid / Expired</div>
+            </div>
+
+            <div id="seatGrid" class="seat-grid"></div>
+
+            <div class="table-section">
+                <h3>Students List</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Seat</th>
+                            <th>Name</th>
+                            <th>Shift</th>
+                            <th>Expiry Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle" style="margin-top:0">Seat Details</h2>
+            <form id="studentForm">
+                <input type="hidden" id="seatId">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Student Name</label>
+                        <input type="text" id="studentName" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Father Name</label>
+                        <input type="text" id="fatherName" required>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Start Date</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Duration (Days)</label>
+                        <input type="number" id="duration" value="30" required>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Status</label>
+                        <select id="feesStatus">
+                            <option value="Paid">Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Shift (Time)</label>
+                        <select id="libraryTime">
+                            <option value="Full Time">Full Time</option>
+                            <option value="Half Time">Half Time</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="save-btn">Save</button>
+                    <button type="button" id="deleteBtn" class="delete-btn">Remove</button>
+                    <button type="button" onclick="closeModal()" class="cancel-btn">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Page Navigation
+        function showPage(pageId) {
+            document.getElementById('home-page').style.display = pageId === 'home' ? 'block' : 'none';
+            document.getElementById('dashboard-page').style.display = pageId === 'dashboard' ? 'block' : 'none';
+        }
+
+        // Library Logic
+        const TOTAL_SEATS = 60;
+        let students = JSON.parse(localStorage.getItem('libData_final')) || {};
+
+        function getExpiryDate(start, days) {
+            let d = new Date(start);
+            d.setDate(d.getDate() + parseInt(days));
+            return d.toISOString().split('T')[0];
+        }
+
+        function checkStatus(id) {
+            const s = students[id];
+            if (!s) return 'empty';
+            const today = new Date(); today.setHours(0,0,0,0);
+            const expiry = new Date(s.expiryDate);
+            if (today > expiry || s.feesStatus === 'Unpaid') return 'is-unpaid';
+            return s.libraryTime === 'Half Time' ? 'is-paid-half' : 'is-paid-full';
+        }
+
+        function renderAll() {
+            const grid = document.getElementById('seatGrid');
+            const tbody = document.getElementById('tableBody');
+            grid.innerHTML = ''; tbody.innerHTML = '';
+
+            for (let i = 1; i <= TOTAL_SEATS; i++) {
+                const seat = document.createElement('div');
+                seat.className = 'seat ' + checkStatus(i);
+                seat.innerText = i;
+                seat.onclick = () => openModal(i);
+                grid.appendChild(seat);
+            }
+
+            Object.keys(students).forEach(id => {
+                const s = students[id];
+                const status = checkStatus(id);
+                tbody.innerHTML += `<tr>
+                    <td>#${id}</td>
+                    <td>${s.name}</td>
+                    <td>${s.libraryTime}</td>
+                    <td>${s.expiryDate}</td>
+                    <td style="color:${status === 'is-unpaid' ? 'red' : 'green'}; font-weight:bold;">
+                        ${status === 'is-unpaid' ? 'Due' : 'Active'}
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function openModal(id) {
+            document.getElementById('seatId').value = id;
+            if (students[id]) {
+                const s = students[id];
+                document.getElementById('studentName').value = s.name;
+                document.getElementById('fatherName').value = s.father;
+                document.getElementById('startDate').value = s.startDate;
+                document.getElementById('duration').value = s.duration;
+                document.getElementById('feesStatus').value = s.feesStatus;
+                document.getElementById('libraryTime').value = s.libraryTime;
+                document.getElementById('deleteBtn').style.display = 'block';
+            } else {
+                document.getElementById('studentForm').reset();
+                document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('deleteBtn').style.display = 'none';
+            }
+            document.getElementById('modal').style.display = 'block';
+        }
+
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        document.getElementById('studentForm').onsubmit = (e) => {
+            e.preventDefault();
+            const id = document.getElementById('seatId').value;
+            const start = document.getElementById('startDate').value;
+            const dur = document.getElementById('duration').value;
+            students[id] = {
+                name: document.getElementById('studentName').value,
+                father: document.getElementById('fatherName').value,
+                startDate: start,
+                duration: dur,
+                expiryDate: getExpiryDate(start, dur),
+                feesStatus: document.getElementById('feesStatus').value,
+                libraryTime: document.getElementById('libraryTime').value
+            };
+            localStorage.setItem('libData_final', JSON.stringify(students));
+            renderAll(); closeModal();
+        };
+
+        document.getElementById('deleteBtn').onclick = () => {
+            delete students[document.getElementById('seatId').value];
+            localStorage.setItem('libData_final', JSON.stringify(students));
+            renderAll(); closeModal();
+        };
+
+        renderAll();
+    </script>
+</body>
+</html>
